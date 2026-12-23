@@ -1,0 +1,134 @@
+﻿services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: queueless-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - queueless_mysql_data:/var/lib/mysql
+      - ./deployment/mysql/init/00-create-appointment-db.sql:/docker-entrypoint-initdb.d/00-create-appointment-db.sql:ro
+      - ./deployment-backups/queueless_auth_db_backup.sql:/docker-entrypoint-initdb.d/01-auth-backup.sql:ro
+      - ./deployment-backups/queueless_appointment_db_backup.sql:/docker-entrypoint-initdb.d/02-appointment-backup.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$${MYSQL_ROOT_PASSWORD}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - queueless-network
+
+  queueless-eureka:
+    image: queueless-eureka:1.0
+    container_name: queueless-eureka
+    restart: unless-stopped
+    environment:
+      EUREKA_HOST: queueless-eureka
+      EUREKA_PORT: 8761
+    
+    networks:
+      - queueless-network
+
+  auth-user-service:
+    image: queueless-auth:1.0
+    container_name: queueless-auth
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      AUTH_SERVICE_PORT: 8081
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${AUTH_DB_NAME}
+      DB_USERNAME: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS}
+      JWT_COOKIE_NAME: ${JWT_COOKIE_NAME}
+      APP_COOKIE_SECURE: "false"
+      EUREKA_SERVER_URL: http://queueless-eureka:8761/eureka/
+      JPA_DDL_AUTO: validate
+      JPA_SHOW_SQL: "false"
+      FLYWAY_ENABLED: "true"
+      FLYWAY_BASELINE_ON_MIGRATE: "true"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      queueless-eureka:
+        condition: service_started
+    networks:
+      - queueless-network
+
+  appointment-service:
+    image: queueless-appointment:1.0
+    container_name: queueless-appointment
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      APPOINTMENT_SERVICE_PORT: 8082
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${APPOINTMENT_DB_NAME}
+      DB_USERNAME: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_COOKIE_NAME: ${JWT_COOKIE_NAME}
+      EUREKA_SERVER_URL: http://queueless-eureka:8761/eureka/
+      JPA_DDL_AUTO: validate
+      JPA_SHOW_SQL: "false"
+      FLYWAY_ENABLED: "true"
+      FLYWAY_BASELINE_ON_MIGRATE: "true"
+      SEED_DEFAULT_SERVICES: "false"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      queueless-eureka:
+        condition: service_started
+    networks:
+      - queueless-network
+
+  queueless-gateway:
+    image: queueless-gateway:1.0
+    container_name: queueless-gateway
+    restart: unless-stopped
+    environment:
+      GATEWAY_PORT: 8080
+      EUREKA_SERVER_URL: http://queueless-eureka:8761/eureka/
+      CORS_ALLOWED_ORIGINS: http://localhost:8088
+    depends_on:
+      queueless-eureka:
+        condition: service_started
+      auth-user-service:
+        condition: service_started
+      appointment-service:
+        condition: service_started
+    networks:
+      - queueless-network
+
+  frontend:
+    image: queueless-frontend:1.0
+    container_name: queueless-frontend
+    restart: unless-stopped
+    ports:
+      - "8088:80"
+    depends_on:
+      queueless-gateway:
+        condition: service_started
+    networks:
+      - queueless-network
+
+networks:
+  queueless-network:
+    name: queueless-network
+    driver: bridge
+
+volumes:
+  queueless_mysql_data:
+    name: queueless_mysql_data
+

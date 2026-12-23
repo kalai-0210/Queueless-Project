@@ -27,3 +27,5 @@ Thumbs.db
 
 # Local database backups
 deployment-backups/
+# Docker deployment secrets
+.env.docker
