@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:queueless_appointment_test;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    database-platform: org.hibernate.dialect.H2Dialect
+  flyway:
+    enabled: false
+
+eureka:
+  client:
+    enabled: false
+
+app:
+  seed-default-services: false
+  jwt:
+    secret: test-only-signing-key-at-least-32-bytes-long-for-junit
+    cookie-name: queueless_token

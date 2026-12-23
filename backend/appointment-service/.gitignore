@@ -1,0 +1,38 @@
+# Environment files and secrets
+# Environment secrets
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Allow example environment files
+!.env.example
+**/.env.example
+
+# Java
+target/
+**/target/
+*.class
+
+# React
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+
+# IDE
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+# Database backups
+*.sql.gz
+*.dump
+*.bak
+
+
+# Allow example configuration files
+!.env.example
+!**/.env.example

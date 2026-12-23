@@ -1,0 +1,39 @@
+# Sample application configuration for QueueLess Appointment Service.
+# Supply real values via environment variables or a local `.env` file (never commit real secrets).
+
+server:
+  port: 8082
+
+spring:
+  application:
+    name: appointment-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/queueless_appointment_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    open-in-view: false
+    database-platform: org.hibernate.dialect.MySQLDialect
+    properties:
+      hibernate:
+        format_sql: true
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+app:
+  seed-default-services: true
+  jwt:
+    # Must match auth-user-service JWT_SECRET (minimum 32 characters)
+    secret: ${JWT_SECRET}
+    cookie-name: queueless_token

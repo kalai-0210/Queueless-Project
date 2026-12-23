@@ -1,0 +1,81 @@
+server:
+  port: ${GATEWAY_PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          discovery:
+            locator:
+              enabled: true
+              lower-case-service-id: true
+          default-filters:
+            - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+          globalcors:
+            add-to-simple-url-handler-mapping: true
+            cors-configurations:
+              '[/**]':
+                allowedOrigins:
+                  - ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - PATCH
+                  - DELETE
+                  - OPTIONS
+                allowedHeaders:
+                  - Authorization
+                  - Content-Type
+                  - Accept
+                  - Origin
+                  - X-Requested-With
+                allowCredentials: true
+                maxAge: 3600
+          routes:
+            - id: auth-user-service-auth
+              uri: lb://auth-user-service
+              predicates:
+                - Path=/api/auth/**
+            - id: auth-user-service-users
+              uri: lb://auth-user-service
+              predicates:
+                - Path=/api/users/**
+            - id: appointment-service-services
+              uri: lb://appointment-service
+              predicates:
+                - Path=/api/services/**
+            - id: appointment-service-appointments
+              uri: lb://appointment-service
+              predicates:
+                - Path=/api/appointments/**
+            - id: appointment-service-admin
+              uri: lb://appointment-service
+              predicates:
+                - Path=/api/admin/**
+            - id: appointment-service-staff
+              uri: lb://appointment-service
+              predicates:
+                - Path=/api/staff/**
+            - id: appointment-service-notifications
+              uri: lb://appointment-service
+              predicates:
+                - Path=/api/notifications/**
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
