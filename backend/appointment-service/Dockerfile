@@ -15,4 +15,6 @@ COPY --from=build /app/target/*.jar app.jar
 
 EXPOSE 8082
 
+ENV JAVA_TOOL_OPTIONS="-XX:InitialRAMPercentage=20.0 -XX:MaxRAMPercentage=55.0 -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError -Duser.timezone=UTC"
+
 ENTRYPOINT ["java", "-jar", "app.jar"]

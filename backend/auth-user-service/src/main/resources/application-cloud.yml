@@ -1,0 +1,45 @@
+server:
+  port: ${PORT:${AUTH_SERVICE_PORT:8081}}
+  forward-headers-strategy: framework
+
+spring:
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:queueless_auth_db}?${DB_URL_PARAMS:sslMode=VERIFY_IDENTITY&serverTimezone=UTC}
+    username: ${DB_USERNAME:}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: QueueLessAuthCloudPool
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:5}
+      minimum-idle: ${DB_POOL_MIN_IDLE:1}
+      idle-timeout: ${DB_POOL_IDLE_TIMEOUT_MS:120000}
+      max-lifetime: ${DB_POOL_MAX_LIFETIME_MS:300000}
+      keepalive-time: ${DB_POOL_KEEPALIVE_MS:60000}
+      connection-timeout: ${DB_POOL_CONNECTION_TIMEOUT_MS:30000}
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:validate}
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+    baseline-version: 1
+    baseline-on-migrate: ${FLYWAY_BASELINE_ON_MIGRATE:false}
+
+eureka:
+  client:
+    enabled: false
+    register-with-eureka: false
+    fetch-registry: false
+
+app:
+  jwt:
+    cookie-secure: ${APP_COOKIE_SECURE:true}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
