@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://REPLACE_WITH_RENDER_GATEWAY_URL.onrender.com/api/:path*"
+      "destination": "https://queueless-api-gateway.onrender.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
